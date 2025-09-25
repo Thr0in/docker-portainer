@@ -1,0 +1,26 @@
+services:
+  portainer:
+    container_name: portainer_v2
+    image: portainer/portainer-ce:lts
+    command: -H unix:///var/run/docker.sock
+    restart: always
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    labels:
+      # Portainer
+      - "traefik.enable=true"
+      - "traefik.http.routers.portainer.rule=Host(`${URL}`)"
+      - "traefik.http.routers.portainer.entrypoints=websecure"
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+      - "traefik.http.routers.portainer.service=portainer"
+      - "traefik.http.routers.portainer.tls.certresolver=letsencrypt"
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true
+
+volumes:
+  portainer_data:
